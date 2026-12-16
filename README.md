@@ -1,4 +1,4 @@
-# TableFree Web Lokal · 0.4.2
+# TableFree Web Lokal · 0.4.3
 
 Klien lokal untuk PostgreSQL dan Redis. Browser terhubung ke server TableFree di komputer ini; kredensial tidak dikirim ke layanan hosting. Jangan menjalankan server ini sebagai layanan publik atau meneruskan portnya ke jaringan.
 
@@ -60,6 +60,8 @@ Untuk membuat paket secara manual pada platform target:
 - **Windows x64:** `npm run dist:win -- --x64` pada Windows.
 
 Sumber ikon adalah SVG kepiting asli. Jalankan `npm run build:icon` untuk mengubah formatnya menjadi PNG persegi transparan untuk packaging, tanpa crop atau mengganti artwork. Hasil build berada di `dist/` dan tidak disimpan di Git.
+
+Di macOS, lampu jendela merah/kuning/hijau menyatu dengan bilah kerja; seret ruang kosong pada bilah untuk memindahkan jendela.
 
 Untuk rilis, sesuaikan versi `package.json`, lockfile dan meta versi web pada `index.html`, lalu push tag yang sesuai, misalnya `v0.4.2` atau `0.4.2`. GitHub Actions membuat dua DMG (Apple Silicon dan Intel) serta installer EXE Windows x64. GitHub Releases baru diterbitkan setelah semua paket lolos tes dan smoke test. Setiap rilis menyertakan `SHA256SUMS.txt`. Build dari perubahan workflow di `main` atau **Run workflow** hanya menghasilkan artefak uji; tidak menerbitkan rilis.
 

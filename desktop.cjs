@@ -7,6 +7,8 @@ const { randomBytes } = require('node:crypto');
 const { createLocalServer } = require('./server.cjs');
 
 const LOOPBACK='127.0.0.1', DESKTOP_PORT=17853;
+const macWindow=process.platform==='darwin';
+const macHeaderHeight=48, macLights={x:14,y:17};
 const smoke=process.env.TABLEFREE_DESKTOP_SMOKE==='1' && process.argv.includes('--tablefree-smoke');
 const smokeDir=smoke ? mkdtempSync(path.join(tmpdir(),'tablefree-desktop-test-')) : null;
 app.setName('TableFree');
@@ -23,7 +25,7 @@ function topLevelURL(url) {
 }
 function menu() {
   const items=[];
-  if(process.platform==='darwin') items.push({role:'appMenu'});
+  if(macWindow) items.push({role:'appMenu'});
   else items.push({label:'TableFree',submenu:[{role:'quit',label:'Keluar'}]});
   items.push({role:'editMenu'},{label:'Tampilan',submenu:[
     {role:'resetZoom'},{role:'zoomIn'},{role:'zoomOut'},{type:'separator'},{role:'togglefullscreen'}]},{role:'windowMenu'});
@@ -46,6 +48,8 @@ function newWindow() {
   });
   const w=new BrowserWindow({
     title:'TableFree', width:1320,height:830,minWidth:800,minHeight:570,show:false,
+    // Keep AppKit's red/yellow/green controls, but let the workspace bar fill the chrome.
+    ...(macWindow?{titleBarStyle:'hidden',titleBarOverlay:{height:macHeaderHeight},trafficLightPosition:macLights}:{}),
     ...(process.platform==='win32'?{icon:path.join(__dirname,'build','icon.png')}:{}),
     webPreferences:{session:context,contextIsolation:true,sandbox:true,nodeIntegration:false,
       nodeIntegrationInWorker:false,nodeIntegrationInSubFrames:false,webSecurity:true,
@@ -63,7 +67,7 @@ function newWindow() {
 async function startServer() {
   server=createLocalServer({
     profilesDir:path.join(app.getPath('userData'),'profiles'),
-    desktopToken
+    desktopToken, macWindowChrome:macWindow
   });
   await new Promise((resolve,reject)=>{
     server.once('error',reject);
@@ -87,7 +91,23 @@ async function smokeCheck(w) {
   })()`);
   if(result.title!=='TableFree'||result.node!=='undefined'||!result.ping||!result.icon)
     throw new Error('Smoke test jendela TableFree gagal.');
-  console.log('PASS TableFree desktop: Electron renderer, loopback isolation, favicon, diagnostic ping.');
+  const chrome=await w.webContents.executeJavaScript(`(() => {
+    const bar=document.querySelector('.topbar'), open=document.getElementById('open');
+    const region=element=>getComputedStyle(element).getPropertyValue('-webkit-app-region');
+    const controls=navigator.windowControlsOverlay;
+    const titlebar=controls?.getTitlebarAreaRect();
+    const rect=bar.getBoundingClientRect();
+    const offset=open.getBoundingClientRect().left;
+    return {mac:document.documentElement.dataset.windowChrome==='mac',drag:region(bar),click:region(open),
+      top:rect.top,height:rect.height,offset,reserved:titlebar?.x || 0};
+  })()`);
+  if(macWindow){
+    const point=w.getWindowButtonPosition();
+    if(!chrome.mac||chrome.drag!=='drag'||chrome.click!=='no-drag'||chrome.top!==0||chrome.height<44||
+       chrome.offset<Math.max(60,chrome.reserved)||point?.x!==macLights.x||point?.y!==macLights.y)
+      throw new Error('Smoke test toolbar macOS menyatu gagal: '+JSON.stringify(chrome));
+  }else if(chrome.mac)throw new Error('Toolbar macOS tidak boleh aktif di Windows/Linux.');
+  console.log('PASS TableFree desktop: Electron renderer, loopback isolation, favicon, diagnostic ping, platform window chrome.');
 }
 async function boot() {
   try {

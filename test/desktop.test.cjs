@@ -25,6 +25,7 @@ test('desktop loopback requires both private desktop token and ordinary session 
   assert.equal(page.status,200);
   const body=await page.text();
   assert.match(body,/<title>TableFree<\/title>/);
+  assert.doesNotMatch(body,/data-window-chrome/);
   assert.ok(!body.includes(desktopToken));
   const token=body.match(/name="nusa-token" content="([\w-]{43})"/)?.[1];
   assert.ok(token);
@@ -38,4 +39,26 @@ test('desktop loopback requires both private desktop token and ordinary session 
   assert.ok(log.every(line=>!line.includes(desktopToken)&&!line.includes(token)));
   assert.equal((await fetch(origin+'/.env',{headers})).status,404);
   assert.equal((await fetch(origin+'/.nusadb-data/profiles.json',{headers})).status,404);
+});
+
+test('macOS title-bar layout is only rendered in the authorized desktop shell',async t=>{
+  const desktopToken=randomBytes(32).toString('hex');
+  const entry=async options=>{
+    const server=createLocalServer({macWindowChrome:true,diagnosticLog:()=>{},...options});
+    server.listen(0,'127.0.0.1');await once(server,'listening');
+    t.after(async()=>new Promise(resolve=>{server.close(resolve);server.closeAllConnections();}));
+    return 'http://127.0.0.1:'+server.address().port;
+  };
+  const browser=await entry({});
+  assert.doesNotMatch(await(await fetch(browser)).text(),/data-window-chrome/);
+  const desktop=await entry({desktopToken});
+  assert.equal((await fetch(desktop)).status,403);
+  for(const url of [desktop,desktop+'/index.html']){
+    const page=await fetch(url,{headers:{'X-TableFree-Desktop-Token':desktopToken}});
+    assert.equal(page.status,200);
+    const html=await page.text();
+    assert.match(html,/<html lang="id" data-window-chrome="mac">/);
+    assert.equal((html.match(/<header class="topbar">/g)||[]).length,1);
+    assert.ok(!html.includes(desktopToken));
+  }
 });

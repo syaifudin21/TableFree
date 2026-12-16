@@ -239,3 +239,30 @@ dialog{background:var(--panel);border:1px solid var(--line);border-radius:12px;c
   .native-form-actions .save-profile-option{order:5}.native-form-actions button{font-size:11px}.engine-content{padding:13px}
 }
 @media(prefers-reduced-motion:reduce){.connection-window .saved-entry .saved-actions{transition:none}}
+
+/* macOS desktop only: the workspace toolbar is also the native title-bar area. */
+:root[data-window-chrome=mac]{--mac-toolbar-height:max(48px,env(titlebar-area-height,48px));--mac-control-inset:env(titlebar-area-x,76px)}
+[data-window-chrome=mac] body{grid-template-rows:var(--mac-toolbar-height) minmax(0,1fr) 28px}
+[data-window-chrome=mac] .topbar{
+  padding-inline-start:calc(var(--mac-control-inset) + 7px);
+  -webkit-app-region:drag;app-region:drag;user-select:none;
+}
+[data-window-chrome=mac] .topbar :is(a,button,input,select,textarea,label,[role=button]),
+[data-window-chrome=mac] dialog{
+  -webkit-app-region:no-drag;app-region:no-drag;
+}
+[data-window-chrome=mac] .topbar .brand{flex:none;font-size:13px}
+[data-window-chrome=mac] .topbar .toolgroup{border-radius:14px;flex:none}
+[data-window-chrome=mac] .topbar .contextbar{border-radius:14px;min-width:36px}
+[data-window-chrome=mac] .topbar .theme-picker{flex:none}
+@media(max-width:920px){
+  [data-window-chrome=mac] .topbar{gap:7px}
+  [data-window-chrome=mac] .topbar .brand strong{display:none}
+  [data-window-chrome=mac] .topbar .toolgroup button span:not([data-icon]){display:none}
+}
+@media(max-width:780px){[data-window-chrome=mac] .inspector{top:var(--mac-toolbar-height)}}
+@media(max-width:560px){
+  [data-window-chrome=mac] .topbar{gap:5px;padding-inline-end:5px}
+  [data-window-chrome=mac] .topbar .toolgroup button{padding-inline:4px}
+  [data-window-chrome=mac] .topbar .theme-picker>[data-icon]{display:none}
+}

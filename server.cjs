@@ -71,7 +71,7 @@ function readBody(req) {
 }
 
 function createLocalServer({connectDatabase=connect, assetsDir=__dirname, pageIdleMs=PAGE_IDLE,
-  profilesDir=path.join(__dirname,'.nusadb-data'), connectDeadlineMs=CONNECTION_DEADLINE, desktopToken,
+  profilesDir=path.join(__dirname,'.nusadb-data'), connectDeadlineMs=CONNECTION_DEADLINE, desktopToken, macWindowChrome=false,
   diagnosticLog=line => process.stderr.write(line+'\n')}={}) {
   if (desktopToken !== undefined && (typeof desktopToken !== 'string' || !/^[0-9a-f]{64}$/.test(desktopToken)))
     throw new Error('Token desktop tidak valid.');
@@ -290,6 +290,7 @@ function createLocalServer({connectDatabase=connect, assetsDir=__dirname, pageId
         data = data.toString('utf8');
         if (!data.includes('__NUSA_TOKEN__')) throw new Error('Token keamanan halaman tidak ditemukan.');
         data = data.replace('__NUSA_TOKEN__',newPage());
+        if (desktopSecret && macWindowChrome) data = data.replace('<html lang="id">','<html lang="id" data-window-chrome="mac">');
       }
       return respond(res,200,type,data);
     }

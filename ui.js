@@ -7,7 +7,7 @@ if (tableFreeIcon) {
   if (match) { tableFreeIcon.type=match[1].slice(5).split(';',1)[0]; tableFreeIcon.href=match[1]; }
 }
 const token = document.querySelector('meta[name="nusa-token"]').content;
-const releaseVersion=document.querySelector('meta[name="nusa-version"]')?.content||'0.4.2';
+const releaseVersion=document.querySelector('meta[name="nusa-version"]')?.content||'0.4.3';
 const utils=globalThis.NusaWorkspaceUtils;
 const svg = 'http://www.w3.org/2000/svg';
 const paths = {
