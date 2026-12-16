@@ -1,5 +1,7 @@
 # TableFree Web Lokal · 0.4.3
 
+[Unduh TableFree](https://syaifudin21.github.io/TableFree/) · [Rilis GitHub](https://github.com/syaifudin21/TableFree/releases)
+
 Klien lokal untuk PostgreSQL dan Redis. Browser terhubung ke server TableFree di komputer ini; kredensial tidak dikirim ke layanan hosting. Jangan menjalankan server ini sebagai layanan publik atau meneruskan portnya ke jaringan.
 
 ## Jalankan
