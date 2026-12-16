@@ -2,7 +2,7 @@
   "name": "tablefree",
   "version": "0.4.2",
   "private": true,
-  "description": "Klien web lokal PostgreSQL dan Redis",
+  "description": "TableFree: klien PostgreSQL dan Redis lokal untuk macOS dan Windows",
   "dependencies": {
     "pg": "8.23.1",
     "redis": "6.4.0",
@@ -10,6 +10,77 @@
   },
   "scripts": {
     "start": "node server.cjs",
-    "test": "node --test"
+    "desktop": "electron .",
+    "test": "node --test",
+    "build:icon": "node scripts/build-icon.cjs",
+    "dist:mac": "electron-builder --mac dmg --publish never",
+    "dist:win": "electron-builder --win nsis --publish never"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "productName": "TableFree",
+  "main": "desktop.cjs",
+  "engines": {
+    "node": ">=24"
+  },
+  "build": {
+    "appId": "app.tablefree.desktop",
+    "asar": true,
+    "npmRebuild": false,
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "desktop.cjs",
+      "server.cjs",
+      "backend.cjs",
+      "profiles.cjs",
+      "index.html",
+      "ui.js",
+      "style.css",
+      "workspace-utils.js",
+      "tablefree-icon.svg",
+      "build/icon.png",
+      "!**/*.node",
+      "!**/.env*",
+      "!**/.nusadb-data/**",
+      "!**/profiles.json",
+      "!**/*.log"
+    ],
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.developer-tools",
+      "identity": "-",
+      "hardenedRuntime": true,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "notarize": false,
+      "artifactName": "TableFree-${version}-mac-${arch}.${ext}"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "TableFree-${version}-windows-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "dmg": {
+      "sign": false
+    },
+    "publish": null
   }
 }

@@ -22,3 +22,11 @@ coverage/
 !.env.example
 .npmrc
 .DS_Store
+
+.npm-cache/
+.electron-cache/
+.electron-builder-cache/
+profiles.json
+*.mobileprovision
+*.provisionprofile
+.electron-smoke/

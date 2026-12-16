@@ -1,0 +1,134 @@
+name: Paket desktop TableFree
+
+on:
+  push:
+    branches: [main]
+    tags:
+      - 'v[0-9]*'
+      - '[0-9]*'
+    # GitHub tidak menerapkan filter path pada tag.
+    paths:
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tablefree-desktop-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    name: ${{ matrix.platform }} ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            platform: mac
+            arch: arm64
+            extension: dmg
+          - runner: macos-15-intel
+            platform: mac
+            arch: x64
+            extension: dmg
+          - runner: windows-2025
+            platform: windows
+            arch: x64
+            extension: exe
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Validasi versi pada tag
+        run: node scripts/check-release-tag.cjs
+      - name: Pasang dependensi terkunci
+        run: npm ci --no-audit --no-fund
+      - name: Tes dan cek ikon
+        run: |
+          npm test
+          npm run build:icon
+          test -s build/icon.png
+      - name: Buat DMG
+        if: matrix.platform == 'mac'
+        run: npm run dist:mac -- --${{ matrix.arch }}
+      - name: Buat EXE
+        if: matrix.platform == 'windows'
+        run: npm run dist:win -- --${{ matrix.arch }}
+      - name: Smoke test aplikasi macOS terpaket
+        if: matrix.platform == 'mac'
+        run: |
+          bundle="$(find dist -maxdepth 2 -type d -name TableFree.app -print -quit)"
+          test -n "$bundle"
+          codesign --verify --deep --strict "$bundle"
+          TABLEFREE_DESKTOP_SMOKE=1 "$bundle/Contents/MacOS/TableFree" --tablefree-smoke
+          for dmg in dist/*.dmg; do hdiutil verify "$dmg"; done
+      - name: Smoke test aplikasi Windows terpaket
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: |
+          $env:TABLEFREE_DESKTOP_SMOKE = '1'
+          $exe = (Resolve-Path 'dist/win-unpacked/TableFree.exe').Path
+          $child = Start-Process -FilePath $exe -ArgumentList '--tablefree-smoke' -PassThru
+          if (-not $child.WaitForExit(45000)) { $child.Kill(); throw 'Smoke test melebihi waktu.' }
+          if ($child.ExitCode -ne 0) { throw "Smoke test gagal: $($child.ExitCode)" }
+      - name: Simpan hanya installer
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tablefree-${{ matrix.platform }}-${{ matrix.arch }}
+          path: dist/TableFree-*-${{ matrix.platform }}-${{ matrix.arch }}.${{ matrix.extension }}
+          if-no-files-found: error
+
+  publish:
+    name: Terbitkan installer di GitHub Releases
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: tablefree-*
+          merge-multiple: true
+          path: installers
+      - name: Periksa installer dan terbitkan rilis
+        shell: bash
+        working-directory: installers
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          version="${GITHUB_REF_NAME#v}"
+          files=(
+            "TableFree-$version-mac-arm64.dmg"
+            "TableFree-$version-mac-x64.dmg"
+            "TableFree-$version-windows-x64.exe"
+          )
+          dmg=( *.dmg )
+          exe=( *.exe )
+          test "${#dmg[@]}" -eq 2
+          test "${#exe[@]}" -eq 1
+          for file in "${files[@]}"; do test -s "$file"; done
+          sha256sum "${files[@]}" > SHA256SUMS.txt
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" "${files[@]}" SHA256SUMS.txt
+          else
+            flags=( --verify-tag --generate-notes )
+            if [[ "${version%%+*}" == *-* ]]; then flags+=( --prerelease ); fi
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "TableFree $version" "${flags[@]}" "${files[@]}" SHA256SUMS.txt
+          fi

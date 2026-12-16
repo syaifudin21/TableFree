@@ -46,3 +46,21 @@ Referensi keymap: [TablePlus Shortcut Keys](https://tableplus.com/docs/utilities
 ## Tampilan koneksi
 
 TableFree membuka daftar koneksi saat dimulai. Panel kiri menampilkan merek, versi, serta pilihan semua koneksi atau terakhir dipakai. Di panel kanan, gunakan pencarian, buat kelompok, atau pilih PostgreSQL dan Redis melalui kartu mesin database. Panel **Koneksi tersimpan** dapat dicari berdasarkan nama, host, kelompok, atau lingkungan. Atur kelompok dan label lingkungan di formulir koneksi; label ini hanya penanda visual, bukan pengaturan izin, dan disimpan di browser. Profil koneksi tetap tersimpan di Mac tanpa kata sandi atau isi kunci SSH. Ikon TableFree dipakai di header, layar koneksi, dan tab browser.
+
+## Aplikasi desktop dan rilis GitHub
+
+Gunakan Node.js 24. Jalankan `npm ci`, lalu `npm run desktop` untuk membuka TableFree sebagai jendela desktop. `npm start` tetap menjalankan versi web lokal.
+
+Desktop menjalankan server internal hanya di `127.0.0.1:17853`. Permintaan selain dari jendela desktop ditolak. Profil koneksi tersimpan di direktori data pengguna aplikasi Electron milik akun sistem operasi; mode desktop tidak menyalin profil, sesi, atau preferensi dari web lokal. Kata sandi dan kunci SSH tidak disimpan ke profil.
+
+Untuk membuat paket secara manual pada platform target:
+
+- **macOS Apple Silicon:** `npm run dist:mac -- --arm64`.
+- **macOS Intel:** `npm run dist:mac -- --x64` pada Mac Intel.
+- **Windows x64:** `npm run dist:win -- --x64` pada Windows.
+
+Sumber ikon adalah SVG kepiting asli. Jalankan `npm run build:icon` untuk mengubah formatnya menjadi PNG persegi transparan untuk packaging, tanpa crop atau mengganti artwork. Hasil build berada di `dist/` dan tidak disimpan di Git.
+
+Untuk rilis, sesuaikan versi `package.json`, lockfile dan meta versi web pada `index.html`, lalu push tag yang sesuai, misalnya `v0.4.2` atau `0.4.2`. GitHub Actions membuat dua DMG (Apple Silicon dan Intel) serta installer EXE Windows x64. GitHub Releases baru diterbitkan setelah semua paket lolos tes dan smoke test. Setiap rilis menyertakan `SHA256SUMS.txt`. Build dari perubahan workflow di `main` atau **Run workflow** hanya menghasilkan artefak uji; tidak menerbitkan rilis.
+
+Paket macOS memakai tanda tangan ad-hoc dan belum dinotariskan Apple. Paket Windows belum ditandatangani Authenticode. Sistem operasi dapat menampilkan peringatan atau menolak membukanya sesuai kebijakan perangkat. Jangan nonaktifkan perlindungan sistem; unduh hanya dari rilis tepercaya dan cocokkan SHA-256.

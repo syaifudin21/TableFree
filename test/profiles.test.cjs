@@ -33,8 +33,10 @@ test('profil bertahan setelah restart, tanpa kredensial, dengan direktori 0700 d
   assert.deepEqual(Object.keys(first.config.ssh).sort(),['fingerprint','host','port','user']);
   assert.equal(first.config.port,5432);
   const file = path.join(dir,'profiles.json');
-  assert.equal((await fs.stat(dir)).mode & 0o777,0o700);
-  assert.equal((await fs.stat(file)).mode & 0o777,0o600);
+  if(process.platform!=='win32'){
+    assert.equal((await fs.stat(dir)).mode & 0o777,0o700);
+    assert.equal((await fs.stat(file)).mode & 0o777,0o600);
+  }
   assert.doesNotMatch(await fs.readFile(file,'utf8'),/secret|passphrase|private key|password|proxyCommand|ignore me/i);
   assert.deepEqual(await fs.readdir(dir),['profiles.json']);
   const reloaded = createProfileStore(dir);
@@ -73,7 +75,8 @@ test('penyimpanan paralel tidak kehilangan profil dan menolak symlink',async t =
   await fs.writeFile(target,'do not change',{mode:0o600});
   const file = path.join(dir,'profiles.json');
   await fs.rename(file,file+'.backup');
-  await fs.symlink(target,file);
+  try { await fs.symlink(target,file); }
+  catch(err) { if(process.platform==='win32' && ['EPERM','EACCES'].includes(err.code)) return; throw err; }
   await assert.rejects(store.save(routing),/tidak dapat diakses/);
   assert.equal(await fs.readFile(target,'utf8'),'do not change');
 });

@@ -9,6 +9,8 @@ const PROFILE_ID = /^[\w-]{24}$/;
 const MAX_FILE = 1024 * 1024;
 const MAX_PROFILES = 500;
 const owner = process.getuid?.();
+// Windows AppData owns access through inherited ACLs rather than POSIX modes.
+const privateMode = (info,mode) => process.platform === 'win32' || (info.mode & 0o777) === mode;
 
 function publicConfig(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input))
@@ -60,7 +62,7 @@ function createProfileStore(directory) {
       catch (err) { if (err.code !== 'EEXIST') throw err; }
       stat = await fs.lstat(directory);
     }
-    if (!stat.isDirectory() || (owner !== undefined && stat.uid !== owner) || (stat.mode & 0o777) !== 0o700)
+    if (!stat.isDirectory() || (owner !== undefined && stat.uid !== owner) || !privateMode(stat,0o700))
       throw new Error('Folder profil harus berupa direktori privat (izin 0700).');
     return true;
   }
@@ -68,11 +70,15 @@ function createProfileStore(directory) {
   async function readProfiles() {
     if (!(await privateDirectory())) return [];
     let handle;
-    try { handle = await fs.open(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK); }
+    try {
+      if (process.platform === 'win32' && !(await fs.lstat(file)).isFile())
+        throw new Error('File profil bukan file biasa.');
+      handle = await fs.open(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+    }
     catch (err) { if (err.code === 'ENOENT') return []; throw err; }
     try {
       const st = await handle.stat();
-      if (!st.isFile() || (owner !== undefined && st.uid !== owner) || (st.mode & 0o777) !== 0o600)
+      if (!st.isFile() || (owner !== undefined && st.uid !== owner) || !privateMode(st,0o600))
         throw new Error('File profil harus berupa file privat (izin 0600).');
       if (st.size > MAX_FILE) throw new Error('File profil terlalu besar.');
       try {

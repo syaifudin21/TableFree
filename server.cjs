@@ -1,6 +1,6 @@
 'use strict';
 const http = require('node:http');
-const { randomBytes } = require('node:crypto');
+const { randomBytes, timingSafeEqual } = require('node:crypto');
 const { readFile } = require('node:fs/promises');
 const path = require('node:path');
 const { connect, validateConfig, connectionDiagnostic, CONNECTION_ERRORS } = require('./backend.cjs');
@@ -71,8 +71,11 @@ function readBody(req) {
 }
 
 function createLocalServer({connectDatabase=connect, assetsDir=__dirname, pageIdleMs=PAGE_IDLE,
-  profilesDir=path.join(__dirname,'.nusadb-data'), connectDeadlineMs=CONNECTION_DEADLINE,
+  profilesDir=path.join(__dirname,'.nusadb-data'), connectDeadlineMs=CONNECTION_DEADLINE, desktopToken,
   diagnosticLog=line => process.stderr.write(line+'\n')}={}) {
+  if (desktopToken !== undefined && (typeof desktopToken !== 'string' || !/^[0-9a-f]{64}$/.test(desktopToken)))
+    throw new Error('Token desktop tidak valid.');
+  const desktopSecret = desktopToken === undefined ? null : Buffer.from(desktopToken,'utf8');
   const pages = new Map();
   const profiles = createProfileStore(profilesDir);
   let isClosing = false;
@@ -273,6 +276,12 @@ function createLocalServer({connectDatabase=connect, assetsDir=__dirname, pageId
     const expectedHost = address && HOST + ':' + address.port;
     if (req.socket.remoteAddress !== HOST || req.headers.host !== expectedHost)
       return fail(ctx,res,403,'HOST_REJECTED','Host lokal tidak valid.');
+    if (desktopSecret) {
+      const supplied=req.headers['x-tablefree-desktop-token'];
+      if (typeof supplied!=='string' || !/^[0-9a-f]{64}$/.test(supplied) ||
+          !timingSafeEqual(Buffer.from(supplied,'utf8'),desktopSecret))
+        return fail(ctx,res,403,'DESKTOP_ONLY','Akses hanya melalui jendela TableFree desktop.');
+    }
     if (isClosing) return fail(ctx,res,503,'SERVER_CLOSING','Server sedang ditutup.');
     if (req.method === 'GET' && ASSETS.has(req.url)) {
       const [file,type] = ASSETS.get(req.url);
