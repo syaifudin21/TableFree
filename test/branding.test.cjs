@@ -27,7 +27,7 @@ test('only private compatibility IDs retain the retired casing-independent ident
 });
 test('legacy runtime errors are rebranded by their codes without modifying other content',()=>{
   const ui=read('ui.js');
-  const source=ui.match(/function publicErrorDetail\(code, fallback\) \{[\s\S]+?\n\}\n/)?.[0];
+  const source=ui.match(/function publicErrorDetail\(code, fallback\) \{[\s\S]+?\r?\n\}\r?\n/)?.[0];
   assert.ok(source);
   const detail=vm.runInNewContext(source+'\npublicErrorDetail;');
   for(const code of ['ORIGIN_REJECTED','TOKEN_REJECTED','PAGE_EXPIRED','DNS_FAILED']){

@@ -9,6 +9,7 @@ on:
     # GitHub tidak menerapkan filter path pada tag.
     paths:
       - '.github/workflows/release.yml'
+      - '.gitattributes'
   workflow_dispatch:
 
 permissions:
@@ -56,9 +57,10 @@ jobs:
         run: node scripts/check-release-tag.cjs
       - name: Pasang dependensi terkunci
         run: npm ci --no-audit --no-fund
-      - name: Tes dan cek ikon
+      - name: Tes aplikasi
+        run: npm test
+      - name: Buat dan cek ikon
         run: |
-          npm test
           npm run build:icon
           test -s build/icon.png
       - name: Buat DMG

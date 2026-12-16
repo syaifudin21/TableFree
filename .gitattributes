@@ -1,0 +1,6 @@
+# Gunakan LF konsisten, termasuk pada checkout Windows (core.autocrlf=true).
+* text=auto eol=lf
+
+# Lampiran asli dan ikon raster harus dipertahankan per byte.
+/tablefree-icon.svg -text !eol
+*.png binary !eol
