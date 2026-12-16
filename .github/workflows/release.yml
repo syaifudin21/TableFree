@@ -57,7 +57,7 @@ jobs:
         run: node scripts/check-release-tag.cjs
       - name: Pasang dependensi terkunci
         run: npm ci --no-audit --no-fund
-      - name: Tes aplikasi
+      - name: Tes lintas platform
         run: npm test
       - name: Buat dan cek ikon
         run: |

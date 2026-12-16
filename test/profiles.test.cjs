@@ -77,7 +77,9 @@ test('penyimpanan paralel tidak kehilangan profil dan menolak symlink',async t =
   await fs.rename(file,file+'.backup');
   try { await fs.symlink(target,file); }
   catch(err) { if(process.platform==='win32' && ['EPERM','EACCES'].includes(err.code)) return; throw err; }
-  await assert.rejects(store.save(routing),/tidak dapat diakses/);
+  // Windows menolak symlink lebih awal lewat lstat; POSIX membuka dengan O_NOFOLLOW.
+  const linkRejected=process.platform==='win32' ? /File profil bukan file biasa/ : /tidak dapat diakses/;
+  await assert.rejects(store.save(routing),linkRejected);
   assert.equal(await fs.readFile(target,'utf8'),'do not change');
 });
 
