@@ -58,11 +58,12 @@ Untuk membuat paket secara manual pada platform target:
 - **macOS Apple Silicon:** `npm run dist:mac -- --arm64`.
 - **macOS Intel:** `npm run dist:mac -- --x64` pada Mac Intel.
 - **Windows x64:** `npm run dist:win -- --x64` pada Windows.
+- **Linux x64 (Debian, Ubuntu):** `npm run dist:linux` pada Linux x86-64. Paket `.deb` berarsitektur `amd64`. Pasang lewat `sudo apt install ./TableFree-<versi>-linux-amd64.deb` (ganti `<versi>`), lalu buka **TableFree** dari menu aplikasi atau jalankan `tablefree`. Gunakan akun pengguna biasa; sandbox Electron tetap aktif.
 
 Sumber ikon adalah SVG kepiting asli. Jalankan `npm run build:icon` untuk mengubah formatnya menjadi PNG persegi transparan untuk packaging, tanpa crop atau mengganti artwork. Hasil build berada di `dist/` dan tidak disimpan di Git.
 
 Di macOS, lampu jendela merah/kuning/hijau menyatu dengan bilah kerja; seret ruang kosong pada bilah untuk memindahkan jendela.
 
-Untuk rilis, sesuaikan versi `package.json`, lockfile dan meta versi web pada `index.html`, lalu push tag yang sesuai, misalnya `v0.4.2` atau `0.4.2`. GitHub Actions membuat dua DMG (Apple Silicon dan Intel) serta installer EXE Windows x64. GitHub Releases baru diterbitkan setelah semua paket lolos tes dan smoke test. Setiap rilis menyertakan `SHA256SUMS.txt`. Build dari perubahan workflow di `main` atau **Run workflow** hanya menghasilkan artefak uji; tidak menerbitkan rilis.
+Untuk rilis, sesuaikan versi `package.json`, lockfile dan meta versi web pada `index.html`, lalu push tag yang sesuai, misalnya `v0.4.2` atau `0.4.2`. GitHub Actions membuat dua DMG (Apple Silicon dan Intel), EXE Windows x64, dan DEB Debian/Ubuntu x64. GitHub Releases baru diterbitkan setelah semua paket lolos tes dan smoke test. Setiap rilis menyertakan `SHA256SUMS.txt`. Build dari perubahan workflow di `main` atau **Run workflow** hanya menghasilkan artefak uji; tidak menerbitkan rilis.
 
 Paket macOS memakai tanda tangan ad-hoc dan belum dinotariskan Apple. Paket Windows belum ditandatangani Authenticode. Sistem operasi dapat menampilkan peringatan atau menolak membukanya sesuai kebijakan perangkat. Jangan nonaktifkan perlindungan sistem; unduh hanya dari rilis tepercaya dan cocokkan SHA-256.

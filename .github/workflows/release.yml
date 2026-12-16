@@ -10,6 +10,7 @@ on:
     paths:
       - '.github/workflows/release.yml'
       - '.gitattributes'
+      - 'scripts/check-deb.sh'
   workflow_dispatch:
 
 permissions:
@@ -40,6 +41,11 @@ jobs:
             platform: windows
             arch: x64
             extension: exe
+          - runner: ubuntu-24.04
+            platform: linux
+            arch: x64
+            artifactArch: amd64
+            extension: deb
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     defaults:
@@ -69,6 +75,9 @@ jobs:
       - name: Buat EXE
         if: matrix.platform == 'windows'
         run: npm run dist:win -- --${{ matrix.arch }}
+      - name: Buat DEB
+        if: matrix.platform == 'linux'
+        run: npm run dist:linux -- --${{ matrix.arch }}
       - name: Smoke test aplikasi macOS terpaket
         if: matrix.platform == 'mac'
         run: |
@@ -86,11 +95,21 @@ jobs:
           $child = Start-Process -FilePath $exe -ArgumentList '--tablefree-smoke' -PassThru
           if (-not $child.WaitForExit(45000)) { $child.Kill(); throw 'Smoke test melebihi waktu.' }
           if ($child.ExitCode -ne 0) { throw "Smoke test gagal: $($child.ExitCode)" }
+      - name: Cek dan uji paket Debian terpasang
+        if: matrix.platform == 'linux'
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          deb="$PWD/dist/TableFree-$version-linux-amd64.deb"
+          bash scripts/check-deb.sh "$deb"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends apparmor xvfb xauth "$deb"
+          test "$(dpkg-query -W -f='${Status}' tablefree)" = 'install ok installed'
+          timeout 45s xvfb-run -a env TABLEFREE_DESKTOP_SMOKE=1 /usr/bin/tablefree --tablefree-smoke
       - name: Simpan hanya installer
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tablefree-${{ matrix.platform }}-${{ matrix.arch }}
-          path: dist/TableFree-*-${{ matrix.platform }}-${{ matrix.arch }}.${{ matrix.extension }}
+          path: dist/TableFree-*-${{ matrix.platform }}-${{ matrix.artifactArch || matrix.arch }}.${{ matrix.extension }}
           if-no-files-found: error
 
   publish:
@@ -120,11 +139,14 @@ jobs:
             "TableFree-$version-mac-arm64.dmg"
             "TableFree-$version-mac-x64.dmg"
             "TableFree-$version-windows-x64.exe"
+            "TableFree-$version-linux-amd64.deb"
           )
           dmg=( *.dmg )
           exe=( *.exe )
+          deb=( *.deb )
           test "${#dmg[@]}" -eq 2
           test "${#exe[@]}" -eq 1
+          test "${#deb[@]}" -eq 1
           for file in "${files[@]}"; do test -s "$file"; done
           sha256sum "${files[@]}" > SHA256SUMS.txt
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
