@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="nusa-version" content="0.4.2">
+<meta name="nusa-token" content="__NUSA_TOKEN__">
+<title>TableFree</title>
+<meta name="application-name" content="TableFree">
+<link rel="icon" id="tablefree-favicon" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css"><script src="/workspace-utils.js" defer></script><script src="/ui.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/" aria-label="TableFree"><span class="brand-icon nusa-app-mark" aria-hidden="true"></span><strong>TableFree</strong></a>
+  <div class="toolgroup"><button id="open" title="Koneksi baru (⌘N)"><span data-icon="plus"></span><span>Koneksi</span></button><button id="savedOpen" title="Koneksi tersimpan" aria-label="Koneksi tersimpan"><span data-icon="bookmark"></span><span>Tersimpan</span></button><button id="addDb" title="Tambah database" disabled><span data-icon="layers"></span><span>Database</span></button></div>
+  <div id="breadcrumb" class="contextbar"><span></span><b>Ruang kerja lokal</b></div>
+  <div class="toolgroup"><button id="commandOpen" aria-label="Perintah" title="Buka perintah"><span data-icon="search"></span><span>Perintah</span></button><button id="settingsOpen" aria-label="Keymap" title="Pengaturan keymap"><span data-icon="sliders"></span></button><button id="queryToggle" title="Buka editor SQL" disabled><span data-icon="terminal"></span><span>SQL</span></button><button id="refresh" aria-label="Muat ulang" title="Muat ulang (⌘R)" disabled><span data-icon="refresh"></span></button><button id="diagOpen" aria-label="Diagnostik" title="Diagnostik koneksi"><span data-icon="pulse"></span></button><button id="inspectorToggle" title="Tampilkan atau sembunyikan panel detail" aria-label="Panel detail" aria-pressed="true"><span data-icon="panel"></span></button></div>
+  <label class="theme-picker"><span data-icon="sun"></span><select id="theme" aria-label="Tema"><option value="system">Sistem</option><option value="light">Terang</option><option value="dark">Gelap</option></select></label>
+</header>
+<div class="appgrid" id="appgrid">
+  <nav class="rail" aria-label="Koneksi aktif"><div class="rail-list" id="connections"></div><button id="railAdd" class="rail-add" aria-label="Koneksi baru" title="Koneksi baru"><span data-icon="plus"></span></button></nav>
+  <aside class="sidebar" aria-label="Objek database">
+    <div class="sidecap"><strong>Objek</strong><span id="objectsCount">0</span></div>
+    <label class="find"><span data-icon="search"></span><input id="filter" aria-label="Cari objek" placeholder="Cari objek…" disabled><kbd>⌘K</kbd></label>
+    <div class="db-label"><span data-icon="database"></span><span id="dbLabel">Belum tersambung</span></div>
+    <div id="tree" class="tree"></div>
+    <button id="next" class="next" hidden>Pindai berikutnya</button>
+    <div class="sidefoot"><button id="newTable" type="button" hidden><span data-icon="plus"></span> Tabel</button><button id="sideAdd" disabled><span data-icon="plus"></span> Tambah database</button></div>
+  </aside>
+  <main class="workspace">
+    <div id="welcome" class="welcome">
+      <div class="hero"><span class="hero-icon nusa-app-mark" aria-hidden="true"></span><p class="eyebrow">TableFree / WORKSPACE LOKAL</p><h1>Hubungkan database Anda.</h1><p>Buka beberapa PostgreSQL dan Redis sekaligus, tanpa mengirim kredensial ke layanan hosting.</p><button id="start" class="primary"><span data-icon="plus"></span> Koneksi baru</button> <button id="savedStart"><span data-icon="bookmark"></span> Koneksi tersimpan</button><small>TLS dan terowongan SSH didukung</small></div>
+    </div>
+    <section id="work" class="work" hidden>
+      <div id="tabs" class="tabs" role="tablist" aria-label="Tab koneksi aktif"></div>
+      <div class="viewhead"><div><span id="viewIcon" data-icon="table"></span><strong id="objectTitle">Pilih objek database</strong></div><div class="view-tools"><span id="mode" class="pill">Pratinjau</span><button id="tableFilterToggle" type="button" title="Filter tabel (⌘F)" aria-expanded="false" hidden><span data-icon="sliders"></span> Filter</button></div></div>
+      <form id="tableFilterForm" class="table-filter" autocomplete="off" hidden>
+        <div class="filter-head"><label for="tableFilterMode" class="filter-caption">Filter tabel</label><select id="tableFilterMode" aria-label="Mode filter"><option value="columns">Kolom</option><option value="raw">Raw SQL</option></select>
+          <span id="appliedFilter" class="filter-chip" hidden>Aktif</span><span class="spacer"></span><button id="clearTableFilter" type="button">Bersihkan</button><button id="applyTableFilter" class="primary" type="submit">Terapkan</button></div>
+        <div id="filterRules" class="filter-rules"></div><button id="addFilterRule" type="button" class="filter-plus"><span data-icon="plus"></span> Tambah kondisi</button>
+        <div id="rawFilterBox" class="filter-raw" hidden><label for="rawFilterInput">WHERE</label><input id="rawFilterInput" spellcheck="false" placeholder="status = 'active' AND total &gt; 100"><small>Tulis kondisi saja, bukan SELECT.</small></div>
+        <div id="tableFilterError" role="status" aria-live="polite" class="filter-error" hidden></div>
+      </form>
+      <div id="resultDeck" class="result-deck"><div id="result" class="result" aria-label="Hasil database"></div><aside id="splitView" class="split-view" aria-label="Panel pembanding" hidden></aside></div>
+      <div class="dataBar" id="dataBar"><div class="seg"><button id="dataTab" aria-pressed="true">Data</button><button id="structureTab" aria-pressed="false">Struktur</button></div><span id="rowsCount"></span><span class="spacer"></span><button id="addRows" type="button" hidden><span data-icon="plus"></span> Tambah baris</button><button id="markRowsForDelete" type="button" hidden disabled>Hapus terpilih</button><button id="undoChanges" title="Urungkan draf terakhir (⌘Z)" disabled>Urungkan <kbd>⌘Z</kbd></button><button id="revert" disabled>Batalkan perubahan</button><button id="saveChanges" class="primary" disabled>Simpan <kbd>⌘S</kbd></button></div>
+      <section id="editor" class="editor" hidden><div class="editor-head"><label for="sql">Editor SQL <small>Baca saja</small></label><select id="queryResultsSwitcher" aria-label="Hasil statement" hidden></select><button id="runAllBtn" title="Jalankan semua statement (⌘⇧↵)">Semua</button><button id="run" class="primary">Jalankan <kbd>⌘↵</kbd></button></div><textarea id="sql" aria-label="Editor SQL" spellcheck="false" placeholder="SELECT now();"></textarea></section>
+      <section id="tableActivity" class="table-activity" aria-label="Log aktivitas">
+        <div class="activity-head"><button id="toggleTableActivity" type="button" aria-expanded="true"><span data-icon="terminal"></span> Log aktivitas</button><span id="activityCount"></span><span class="spacer"></span><button id="activityDiag" type="button">Diagnostik</button><button id="clearTableActivity" type="button">Bersihkan log</button></div>
+        <ol id="tableActivityRows"></ol>
+      </section>
+      <div id="pagination" class="pagination" aria-label="Halaman tabel" hidden><div class="page-summary" id="pageSummary" aria-live="polite"></div><span class="spacer"></span><label for="pageLimit">Baris per halaman</label><select id="pageLimit"><option>25</option><option>50</option><option>100</option><option>250</option><option>500</option></select><button type="button" id="pagePrev" aria-label="Halaman sebelumnya" title="Halaman sebelumnya">‹</button><span id="pageNumber"></span><button type="button" id="pageNext" aria-label="Halaman berikutnya" title="Halaman berikutnya">›</button></div>
+    </section>
+  </main>
+  <aside id="inspector" class="inspector" aria-label="Detail objek">
+    <div class="sidecap"><strong>Detail</strong><span data-icon="sliders"></span></div><div id="details"><p class="muted">Pilih tabel, key, atau kolom untuk melihat detailnya.</p></div>
+  </aside>
+</div>
+<footer class="statusbar"><div id="status" role="status" aria-live="polite"><span class="status-dot"></span> Siap</div><span id="pending"></span><label class="status-option"><input id="spaceshortcut" type="checkbox"> ⌘Space untuk cari</label><span>LOKAL</span></footer>
+<dialog id="utilityDialog" aria-labelledby="utilityHeading">
+  <div class="utility-content">
+    <div class="modal-head"><div><p class="eyebrow">TableFree / WORKSPACE</p><h2 id="utilityHeading"></h2></div><button id="utilityClose" aria-label="Tutup panel perintah" type="button">×</button></div>
+    <div id="utilityBody"></div>
+  </div>
+</dialog>
+<dialog id="addRowsDialog" aria-labelledby="addRowsHeading">
+  <form id="addRowsForm" autocomplete="off">
+    <div class="modal-head"><div><p class="eyebrow">TableFree / TABEL</p><h2 id="addRowsHeading">Tambah baris</h2></div><button id="addRowsCancel" type="button" aria-label="Tutup tambah baris">×</button></div>
+    <p class="muted">Baris baru masuk sebagai draf. Klik ganda sel untuk mengisi, lalu tekan ⌘S untuk menyimpan.</p>
+    <label for="addRowsCount">Jumlah baris</label><input id="addRowsCount" type="number" min="1" max="100" value="1" required>
+    <div class="actions"><span class="spacer"></span><button class="primary" type="submit">Tambah ke draf</button></div>
+  </form>
+</dialog>
+<dialog id="engineDialog" class="connection-window" aria-labelledby="engineHeading">
+  <section class="engine-content">
+    <h2 class="sr-only" id="engineHeading">Pilih jenis database</h2>
+    <label class="native-search engine-search"><span data-icon="search"></span><input id="engineSearch" type="search" autocomplete="off" aria-label="Cari jenis database" placeholder="Cari jenis database…"></label>
+    <div class="engine-grid" aria-label="Jenis database">
+      <button id="enginePg" type="button" class="engine-card" aria-pressed="true" data-engine="pg"><span class="engine-mark" data-engine="pg" aria-hidden="true">Pg</span><strong>PostgreSQL</strong></button>
+      <button id="engineRedis" type="button" class="engine-card" aria-pressed="false" data-engine="redis"><span class="engine-mark" data-engine="redis" aria-hidden="true">Re</span><strong>Redis</strong></button>
+    </div>
+    <p id="engineNoResults" class="muted" hidden>Tidak ada jenis database yang cocok.</p>
+    <div class="engine-actions"><button id="engineCancel" type="button">Batal</button><button id="engineContinue" class="primary" type="button">Lanjutkan</button></div>
+  </section>
+</dialog>
+<dialog id="connection" class="connection-window connection-edit" aria-labelledby="connectionTitle">
+  <form id="connectionForm" autocomplete="off">
+    <div class="native-title">
+      <button id="cancel" class="native-close" type="button" aria-label="Tutup formulir koneksi" title="Tutup"></button>
+      <h2 id="connectionTitle">Koneksi PostgreSQL</h2>
+      <span id="connectionEngineName" class="sr-only">POSTGRESQL</span>
+      <span id="connectionEngineBadge" class="engine-mark title-mark" data-engine="pg" aria-hidden="true">Pg</span>
+    </div>
+    <section class="native-form-panel" aria-label="Identitas profil">
+      <div class="native-field"><label for="label">Nama</label><input id="label" placeholder="Mis. Gudang Staging" maxlength="80"></div>
+      <div class="native-field">
+        <span id="colorLabel" class="field-label">Warna status</span>
+        <div class="native-inline">
+          <div class="status-swatches" aria-labelledby="colorLabel">
+            <button class="status-swatch" data-env="local" type="button" title="Lokal" aria-label="Warna Lokal"></button>
+            <button class="status-swatch" data-env="" type="button" title="Tanpa label" aria-label="Warna netral"></button>
+            <button class="status-swatch" data-env="development" type="button" title="Development" aria-label="Warna Development"></button>
+            <button class="status-swatch" data-env="staging" type="button" title="Staging" aria-label="Warna Staging"></button>
+            <button class="status-swatch" data-env="production" type="button" title="Produksi" aria-label="Warna Produksi"></button>
+          </div>
+          <label class="short-label" for="connectionEnv">Tag</label>
+          <select id="connectionEnv"><option value="">Tanpa label</option><option value="local">Lokal</option><option value="development">Development</option><option value="staging">Staging</option><option value="production">Produksi</option></select>
+        </div>
+      </div>
+      <div class="native-field"><label for="connectionGroup">Kelompok</label><input id="connectionGroup" list="savedGroupSuggestions" placeholder="Pilih atau ketik kelompok" maxlength="60"><datalist id="savedGroupSuggestions"></datalist></div>
+      <div class="native-field native-more"><label for="profiles">Profil</label><div class="native-inline">
+        <select id="profiles" aria-label="Profil tersimpan"><option value="">Koneksi baru</option></select>
+        <select id="kind" aria-label="Jenis database"><option value="pg">PostgreSQL</option><option value="redis">Redis</option></select>
+      </div></div>
+    </section>
+    <section class="native-form-panel" aria-label="Pengaturan server">
+      <div class="native-field"><label for="host">Host</label><div class="native-inline"><input id="host" required placeholder="127.0.0.1"><label class="short-label" for="port">Port</label><input id="port" type="number" min="1" max="65535" value="5432" required></div></div>
+      <div class="native-field"><label for="user">Pengguna</label><input id="user" spellcheck="false" placeholder="Nama pengguna"></div>
+      <div class="native-field"><label for="password">Kata sandi</label><div class="native-inline"><input id="password" type="password" autocomplete="new-password" placeholder="Kata sandi"><small class="password-note">Tidak disimpan</small></div></div>
+      <div class="native-field"><label for="database" id="databaseFieldLabel"><span>Database</span></label><input id="database" value="postgres" required></div>
+      <div class="native-field"><span class="field-label">TLS</span><div class="native-inline"><label class="native-toggle"><input id="tls" type="checkbox" checked> Verifikasi sertifikat TLS</label><button id="diagFromConnect" type="button">Diagnostik</button></div></div>
+    </section>
+    <section class="fields ssh-fields native-form-panel" id="sshFields" hidden aria-label="Pengaturan SSH">
+      <label>Host SSH<input id="sshHost" placeholder="bastion.example.com"></label><label>Port SSH<input id="sshPort" type="number" min="1" max="65535" value="22"></label>
+      <label>Pengguna SSH<input id="sshUser"></label><label>Kata sandi SSH<input id="sshPassword" type="password" autocomplete="new-password"></label>
+      <label class="wide">Fingerprint host SSH<input id="fingerprint" placeholder="SHA256:…" spellcheck="false"></label>
+      <label>Pilih file kunci SSH<input type="file" id="identity"></label><label>Passphrase kunci<input id="passphrase" type="password" autocomplete="new-password"></label>
+    </section>
+    <div id="connectionError" class="notice connection-status" role="status" aria-live="polite"></div>
+    <div class="native-form-actions">
+      <label class="native-toggle ssh-toggle"><input id="ssh" type="checkbox"> Lewat SSH</label>
+      <label class="save-profile-option"><input id="saveProfile" type="checkbox"> Simpan profil saat menyambung</label>
+      <span class="spacer"></span>
+      <button id="saveOnly" type="button">Simpan profil</button><button id="test" type="button">Tes koneksi</button><button class="primary" id="submit" type="submit">Sambungkan</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="diagnosticDialog" aria-labelledby="diagHeading">
+  <div class="saved-content">
+    <div class="modal-head"><div><p class="eyebrow">TableFree / DIAGNOSTIK</p><h2 id="diagHeading">Diagnostik koneksi</h2></div><button id="diagClose" aria-label="Tutup diagnostik" type="button">×</button></div>
+    <p class="muted">Log hanya mencatat tahap, status, dan ID permintaan. Kata sandi, kunci SSH, dan isi kueri tidak dicatat.</p>
+    <div id="diagNotice" class="notice" role="status" aria-live="polite"></div>
+    <pre id="diagOutput" tabindex="0" aria-label="Log diagnostik browser"></pre>
+    <div class="actions"><button id="diagPing" type="button">Cek server lokal</button><span class="spacer"></span><button id="diagCopy" type="button">Salin log</button></div>
+  </div>
+</dialog>
+<dialog id="savedDialog" class="connection-window" aria-labelledby="savedHeading">
+  <section class="connection-hub">
+    <aside class="hub-brand">
+      <div class="hub-leftbar">
+        <button id="savedClose" class="native-close" aria-label="Tutup daftar koneksi" title="Tutup" type="button"></button>
+        <div class="native-segment" aria-label="Mode daftar koneksi">
+          <button id="savedAll" type="button" title="Koneksi tersimpan" aria-label="Koneksi tersimpan" aria-pressed="true"><span data-icon="plug"></span></button>
+          <button id="savedRecent" type="button" title="Terakhir dipakai" aria-label="Terakhir dipakai" aria-pressed="false"><span data-icon="history"></span></button>
+        </div>
+      </div>
+      <div class="hub-identity">
+        <span class="hub-mark nusa-app-mark" aria-hidden="true"></span>
+        <h1>TableFree</h1>
+        <span class="hub-version" data-release-version>0.4.2</span>
+      </div>
+      <p class="hub-local"><span class="status-dot"></span> Workspace lokal <span id="savedCount" class="hub-count">0 profil</span></p>
+    </aside>
+    <section class="hub-main">
+      <h2 class="sr-only" id="savedHeading">Koneksi tersimpan</h2>
+      <div class="hub-tools">
+        <div class="native-segment" aria-label="Tambah koneksi atau kelompok">
+          <button id="savedNew" type="button" title="Koneksi baru" aria-label="Koneksi baru"><span data-icon="plus"></span></button>
+          <button id="savedGroup" type="button" title="Kelompok baru" aria-label="Kelompok baru"><span data-icon="folderPlus"></span></button>
+        </div>
+        <label class="native-search hub-search"><span data-icon="search"></span><input id="savedSearch" type="search" autocomplete="off" aria-label="Cari koneksi tersimpan" placeholder="Cari koneksi…"></label>
+      </div>
+      <div id="savedNotice" class="notice" role="status" aria-live="polite"></div>
+      <ul id="savedList" aria-label="Daftar profil koneksi"></ul>
+    </section>
+  </section>
+</dialog>
+<dialog id="databaseDialog"><form id="databaseForm" autocomplete="off">
+  <div class="modal-head"><div><p class="eyebrow">TableFree / DATABASE</p><h2>Buka database lain</h2></div><button id="databaseCancel" aria-label="Tutup" type="button">×</button></div>
+  <p class="muted">Database dibuka di tab baru; koneksi sekarang tetap aktif.</p>
+  <label id="databasePickLabel">Database tersedia<select id="databasePick"><option value="">Masukkan sendiri</option></select></label>
+  <label>Nama database atau indeks Redis<input id="databaseName" required placeholder="mis. analytics"></label>
+  <div id="databaseError" class="notice" role="status" aria-live="polite"></div><div class="actions"><span class="spacer"></span><button id="databaseSubmit" class="primary" type="submit">Buka di tab baru</button></div>
+</form></dialog>
+</body></html>

@@ -1,0 +1,15 @@
+{
+  "name": "tablefree",
+  "version": "0.4.2",
+  "private": true,
+  "description": "Klien web lokal PostgreSQL dan Redis",
+  "dependencies": {
+    "pg": "8.23.1",
+    "redis": "6.4.0",
+    "ssh2": "1.17.0"
+  },
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node --test"
+  }
+}

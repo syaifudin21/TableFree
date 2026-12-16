@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 620" width="800" height="620">
+ <defs>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFD83D"/><stop offset="1" stop-color="#FFAA08"/></linearGradient>
+  <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFB21A"/><stop offset="1" stop-color="#F45A08"/></linearGradient>
+  <linearGradient id="deep" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FF8B0A"/><stop offset="1" stop-color="#E94A05"/></linearGradient>
+ </defs>
+ <!-- rear legs -->
+ <g stroke="#F47A08" stroke-width="2" stroke-linejoin="round">
+  <path d="M300 365 L218 350 L161 382 L118 450 L130 493 L151 429 L190 395 L277 411Z" fill="url(#orange)"/>
+  <path d="M280 410 L207 419 L166 468 L150 532 L171 557 L183 493 L218 454 L295 453Z" fill="#FF9A0A"/>
+  <path d="M305 445 L245 470 L224 518 L240 571 L263 586 L254 533 L278 495 L324 480Z" fill="url(#deep)"/>
+  <path d="M500 365 L582 350 L639 382 L682 450 L670 493 L649 429 L610 395 L523 411Z" fill="url(#orange)"/>
+  <path d="M520 410 L593 419 L634 468 L650 532 L629 557 L617 493 L582 454 L505 453Z" fill="#FF9A0A"/>
+  <path d="M495 445 L555 470 L576 518 L560 571 L537 586 L546 533 L522 495 L476 480Z" fill="url(#deep)"/>
+ </g>
+ <!-- raised arms and pincers -->
+ <g stroke="#F07808" stroke-width="2" stroke-linejoin="round">
+  <path d="M302 300 L235 264 L185 218 L159 151 L190 113 L228 151 L220 193 L273 230 L335 245Z" fill="url(#orange)"/>
+  <path d="M185 218 L159 151 L190 113 L228 151 L220 193Z" fill="#FFB21A"/>
+  <path d="M159 151 L118 111 L128 62 L185 42 L228 64 L190 113Z" fill="url(#gold)"/>
+  <path d="M118 111 L128 62 L185 42 L163 111Z" fill="#FFD94A"/>
+  <path d="M128 62 L185 42 L228 64 L190 113Z" fill="#FFAA0A"/>
+  <path d="M498 300 L565 264 L615 218 L641 151 L610 113 L572 151 L580 193 L527 230 L465 245Z" fill="url(#orange)"/>
+  <path d="M615 218 L641 151 L610 113 L572 151 L580 193Z" fill="#FFB21A"/>
+  <path d="M641 151 L682 111 L672 62 L615 42 L572 64 L610 113Z" fill="url(#gold)"/>
+  <path d="M682 111 L672 62 L615 42 L637 111Z" fill="#FFD94A"/>
+  <path d="M672 62 L615 42 L572 64 L610 113Z" fill="#FFAA0A"/>
+ </g>
+ <!-- eye stalks -->
+ <path d="M365 235 L358 193 L379 174 L397 194 L393 240Z" fill="#F47708"/>
+ <path d="M405 190 L379 174 L358 193 L365 235Z" fill="#C94B08"/>
+ <path d="M435 235 L442 193 L421 174 L403 194 L407 240Z" fill="#F47708"/>
+ <path d="M395 190 L421 174 L442 193 L435 235Z" fill="#C94B08"/>
+ <!-- shell -->
+ <path d="M250 270 L320 224 L400 214 L480 224 L550 270 L526 384 L475 438 L325 438 L274 384Z" fill="url(#orange)" stroke="#F07808" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M250 270 L320 224 L400 214 L400 350 L325 438 L274 384Z" fill="#FFB31A"/>
+ <path d="M400 214 L480 224 L550 270 L526 384 L475 438 L400 350Z" fill="url(#gold)"/>
+ <path d="M250 270 L320 224 L400 214 L355 335Z" fill="#FFD33A"/>
+ <path d="M400 214 L480 224 L550 270 L445 335Z" fill="#FFCA22"/>
+ <path d="M250 270 L355 335 L400 350 L325 438 L274 384Z" fill="#F77B08"/>
+ <path d="M550 270 L445 335 L400 350 L475 438 L526 384Z" fill="#F16A07"/>
+ <path d="M355 335 L400 350 L445 335 L400 438Z" fill="#FF9B0B"/>
+ <!-- subtle folded facets -->
+ <path d="M320 224 L355 335 L250 270Z" fill="#FFE05A" opacity=".7"/>
+ <path d="M480 224 L445 335 L550 270Z" fill="#FFDE4C" opacity=".65"/>
+ <path d="M355 335 L400 350 L400 438 L325 438Z" fill="#F98A09" opacity=".55"/>
+ <path d="M445 335 L400 350 L400 438 L475 438Z" fill="#E95706" opacity=".35"/>
+</svg>
